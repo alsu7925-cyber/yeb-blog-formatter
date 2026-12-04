@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>✨ 예브의 블로그 서식 변환기</title>
+<meta name="description" content="붙여넣은 원고를 블로그 서식으로 다듬고, 형광펜·굵게·표 서식까지 그대로 복사해 에디터에 붙여넣는 무료 웹 도구입니다.">
+<meta name="theme-color" content="#fffaf8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <h1><span class="h1-em">✨</span> 예브의 블로그 서식 변환기</h1>
+    <p>원고를 붙여넣으면 블로그 서식으로 · 서식째 복사해 에디터에 붙여넣기</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. 테마 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>1. 테마 고르기</h2>
+      <p>형광펜·소제목·인용구 색이 한 번에 바뀝니다. 마음에 드는 걸 누르세요.</p>
+    </div>
+    <div class="picks" id="themePicks"></div>
+    <div class="rules" id="themeRules"></div>
+  </section>
+
+  <!-- 2. 색·크기 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>2. 색·크기 다듬기</h2>
+      <p>테마 기본값에서 원하는 것만 바꾸면 됩니다. 바꾼 값은 이 브라우저에만 저장돼요.</p>
+    </div>
+
+    <div class="colors">
+      <div class="color-box">
+        <div class="color-head">
+          <span class="color-lab">🖍️ 형광펜 색</span>
+          <span class="color-val" id="hlVal">#FFD6E0</span>
+        </div>
+        <div class="sws" id="hlSw"></div>
+        <div class="color-foot">
+          <label class="cp" title="직접 고르기"><input type="color" id="hlPick" value="#ffd6e0"><span>직접</span></label>
+          <button type="button" class="reset off" id="hlReset" disabled>테마 기본색</button>
+        </div>
+      </div>
+
+      <div class="color-box">
+        <div class="color-head">
+          <span class="color-lab">✏️ 글씨 색</span>
+          <div class="tgt" id="txTgt" role="group" aria-label="글씨 색을 바꿀 자리">
+            <button type="button" data-tt="bold" class="on" aria-pressed="true">강조</button>
+            <button type="button" data-tt="sub" aria-pressed="false">소제목</button>
+            <button type="button" data-tt="text" aria-pressed="false">본문</button>
+          </div>
+          <span class="color-val" id="txVal">#C0616F</span>
+        </div>
+        <div class="sws" id="txSw"></div>
+        <div class="color-foot">
+          <label class="cp" title="직접 고르기"><input type="color" id="txPick" value="#c0616f"><span>직접</span></label>
+          <span class="color-hint" id="txHint">**굵게** 로 감싼 글씨</span>
+          <button type="button" class="reset off" id="txReset" disabled>테마 기본색</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sizes">
+      <div class="size-row">
+        <span class="size-lab">본문 글씨</span>
+        <div class="chips" id="bodySizeChips" role="group" aria-label="본문 글씨 크기"></div>
+        <span class="size-note">px</span>
+      </div>
+      <div class="size-row">
+        <span class="size-lab">소제목 글씨</span>
+        <div class="chips" id="subSizeChips" role="group" aria-label="소제목 글씨 크기"></div>
+        <span class="size-note">px</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 원고 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3. 원고 넣고 복사하기</h2>
+      <p>표시 없이 그냥 붙여넣어도 짧은 줄은 소제목으로 잡아 줍니다.</p>
+    </div>
+
+    <div class="tools">
+      <label class="switch"><input type="checkbox" id="ftAuto" checked><span class="sw"></span><span class="lb">자동 서식 다듬기</span></label>
+      <span class="tools-note">빈 줄 정리 · 짧은 줄은 소제목으로 · 소제목마다 핵심 문장 하나 형광펜</span>
+      <div class="tools-btns">
+        <button class="btn ghost sm" id="btnTidy" type="button">빈줄정리</button>
+        <button class="btn ghost sm" id="btnHeads" type="button">빈줄넣기</button>
+        <button class="btn ghost sm" id="btnSample" type="button">샘플</button>
+        <button class="btn ghost sm hidden" id="btnClear" type="button">비우기</button>
+      </div>
+    </div>
+
+    <div class="endrow">
+      <label class="switch"><input type="checkbox" id="greetOn" checked><span class="sw"></span><span class="lb">첫인사</span></label>
+      <input class="end-in" id="greetText" type="text" spellcheck="false" placeholder="예: 안녕하세요, 오늘도 반가워요 :)">
+      <label class="switch"><input type="checkbox" id="closeOn" checked><span class="sw"></span><span class="lb">마무리 끝인사</span></label>
+      <textarea class="end-in end-area" id="closeText" rows="3" spellcheck="false" placeholder="줄바꿈으로 나눠 쓰면 인용구 여러 줄로 들어갑니다."></textarea>
+      <p class="end-note">첫인사는 제목·인용구 다음에, 끝인사는 글 맨 끝(해시태그 앞)에 인용구로 들어갑니다. 문구는 여기서 고치면 브라우저에만 기억합니다.</p>
+    </div>
+
+    <div class="split">
+      <div class="col">
+        <div class="col-head"><b>원고</b><span id="count">0자</span></div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="빠른 서식 편집">
+          <button type="button" class="tb" data-act="hl" title="선택한 글을 형광펜으로 (다시 누르면 해제)"><span class="ico">🖍️</span>형광펜</button>
+          <button type="button" class="tb" data-act="sub" title="커서가 있는 줄을 소제목으로 (다시 누르면 해제)"><span class="ico">📌</span>소제목</button>
+          <button type="button" class="tb" data-act="bold" title="선택한 글을 굵게 (다시 누르면 해제)"><span class="ico"><b>B</b></span>굵게</button>
+          <button type="button" class="tb" data-act="quote" title="커서가 있는 줄(선택한 여러 줄)을 인용구로"><span class="ico">💬</span>인용구</button>
+          <button type="button" class="tb" data-act="hr" title="커서 줄 아래에 구분선 넣기"><span class="ico">➖</span>구분선</button>
+          <button type="button" class="tb" data-act="table" title="2행×2열 표 넣기"><span class="ico">📊</span>표 삽입</button>
+        </div>
+        <p class="tb-hint">원고에서 글자를 선택(드래그)하거나 커서를 둔 뒤 버튼을 누르면 바로 적용되고, 미리보기에 즉시 반영됩니다.</p>
+        <textarea id="src" class="src" spellcheck="false" placeholder="여기에 원고를 붙여넣으세요.&#10;&#10;# 제목&#10;> 인용구 훅 두 줄&#10;## 소제목&#10;본문 문장에 **굵게** 와 ==형광펜== 을 쓸 수 있어요&#10;- 목록&#10;---&#10;| 구분 | 표 |&#10;| --- | --- |&#10;| 예시 | 잘 들어갑니다 |"></textarea>
+        <div class="help">
+          <b>쓸 수 있는 표시</b>
+          <span><code>#</code> 제목</span><span><code>##</code> 소제목</span><span><code>**굵게**</code></span><span><code>==형광펜==</code></span><span><code>&gt;</code> 인용구</span><span><code>---</code> 구분선</span><span><code>- 목록</code></span><span><code>| 표 |</code></span><span><code>[링크](주소)</code></span>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="col-head"><b>미리보기</b><span id="prevMeta">로즈 핑크 서식</span></div>
+        <div class="post-wrap"><div class="post" id="preview"></div></div>
+      </div>
+    </div>
+
+    <div class="copybar">
+      <button class="btn block copy" id="btnCopy" type="button"><span class="lbl-full">📋 서식째 복사 (에디터에 붙여넣기)</span><span class="lbl-short">📋 서식째 복사</span></button>
+      <button class="btn ghost sm" id="btnSelect" type="button"><span class="lbl-full">미리보기 전체 선택</span><span class="lbl-short">전체 선택</span></button>
+      <button class="btn ghost sm" id="btnHtml" type="button" title="서식 복사가 막히는 곳(HTML 모드)에서 쓰세요">HTML 복사</button>
+    </div>
+    <p class="tip">💡 붙여넣은 뒤 인용구 박스 모양만 에디터에서 한 번 눌러 주세요. 형광펜·굵기·소제목·표 테두리는 그대로 들어갑니다.</p>
+  </section>
+
+  <p class="privacy">입력한 원고와 설정은 이 브라우저(localStorage)에만 저장되며 어디로도 전송되지 않습니다.</p>
+</main>
+
+<footer class="foot">✨ 예브의 블로그 서식 변환기 · 무료 정적 웹 도구</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
