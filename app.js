@@ -488,7 +488,7 @@
   /* 인라인 표시 → HTML.
      순서대로 토큰을 찾아 조각내므로 형광펜 안에 링크나 굵게가 들어가도 깨지지 않는다.
      (예전 방식은 링크를 먼저 <a> 로 바꾼 뒤 ==…== 를 찾아서, 링크가 든 문장의 형광펜이 풀렸다) */
-  const INLINE_SRC = '\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)|\\*\\*([^*\\n]+?)\\*\\*|==([^=\\n]+?)==';
+  const INLINE_SRC = '\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)|\\*\\*([^*]+?)\\*\\*|==([^=]+?)==';
 
   function inlineHtml(s, b) {
     const src = String(s == null ? '' : s);
@@ -634,7 +634,34 @@
     return [ls, le];
   }
 
-  /* ** ** 또는 == == 감싸기 / 풀기. 선택이 없으면 커서가 있는 줄 전체에 적용. */
+  /* ** ** 또는 == == 감싸기 / 풀기. 선택이 없으면 커서가 있는 줄 전체에 적용.
+     선택이 여러 줄에 걸치면 줄마다 따로 감싼다(줄을 넘는 형광펜은 서식이 깨진다). */
+  function wrapLines(block, mark) {
+    const m = mark.length;
+    const lines = block.split('\n');
+    const MARKER = /^(\s*)((?:[-*+]\s+|\d+[.)]\s+|[\u2713\u2714\u2610\u2022]\s*))/;
+    const split = (l) => {
+      const mt = l.match(MARKER);
+      const head = mt ? mt[0] : (l.match(/^\s*/) || [''])[0];
+      return [head, l.slice(head.length)];
+    };
+    const isWrapped = (b) => {
+      const t = b.trim();
+      return t.length > m * 2 && t.slice(0, m) === mark && t.slice(-m) === mark;
+    };
+    const live = lines.filter((l) => split(l)[1].trim());
+    const allWrapped = live.length > 0 && live.every((l) => isWrapped(split(l)[1]));
+    return lines.map((l) => {
+      const p = split(l);
+      const head = p[0];
+      const body = p[1];
+      if (!body.trim()) return l;
+      if (allWrapped) return head + body.slice(m, body.length - m);
+      if (isWrapped(body)) return l;
+      return head + mark + body + mark;
+    }).join('\n');
+  }
+
   function applyWrap(text, s, e, mark) {
     const r = selRange(text, s, e);
     s = r[0]; e = r[1];
@@ -644,6 +671,15 @@
     }
     const inner = text.slice(s, e);
     const m = mark.length;
+
+    // 여러 줄 선택은 줄마다 감싼다
+    if (inner.indexOf('\n') >= 0) {
+      const wrappedBlock = wrapLines(inner, mark);
+      return {
+        value: text.slice(0, s) + wrappedBlock + text.slice(e),
+        start: s, end: s + wrappedBlock.length
+      };
+    }
 
     // 이미 양옆에 표시가 있으면 벗긴다
     if (s >= m && text.slice(s - m, s) === mark && text.slice(e, e + m) === mark) {
