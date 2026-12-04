@@ -263,6 +263,13 @@ button,input,textarea{font-family:inherit}
 
   .color-hint{display:none}
   .src{min-height:240px;font-size:13px;line-height:1.8}
+  .toolbar{flex-wrap:wrap;overflow:visible;gap:5px}
+  .end-line{flex-direction:column;align-items:stretch;gap:6px}
+  .end-line .switch{padding-top:0;min-width:0}
+  .end-area{min-height:64px}
+  .tools-note{flex:1 1 100%}
+  .tools-btns{margin-left:0;justify-content:flex-start;width:100%}
+  .tools-btns .btn{flex:1 1 0;justify-content:center;text-align:center}
   .post{padding:20px 15px}
   .tb{padding:7px 10px;font-size:11px}
   .copybar{gap:7px}
