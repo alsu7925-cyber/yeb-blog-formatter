@@ -485,15 +485,30 @@
   }
 
   /* ─────────────────────── HTML 생성 ─────────────────────── */
+  /* 인라인 표시 → HTML.
+     순서대로 토큰을 찾아 조각내므로 형광펜 안에 링크나 굵게가 들어가도 깨지지 않는다.
+     (예전 방식은 링크를 먼저 <a> 로 바꾼 뒤 ==…== 를 찾아서, 링크가 든 문장의 형광펜이 풀렸다) */
+  const INLINE_SRC = '\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)|\\*\\*([^*\\n]+?)\\*\\*|==([^=\\n]+?)==';
+
   function inlineHtml(s, b) {
-    let t = esc(s);
-    t = t.replace(/\[([^<>\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, x, u) =>
-      '<a href="' + u + '" style="color:' + b.accent + ';text-decoration:underline;">' + x + '</a>');
-    t = t.replace(/\*\*([^<>]+?)\*\*/g, (_, x) =>
-      '<b style="font-weight:700;color:' + b.boldColor + ';">' + x + '</b>');
-    t = t.replace(/==([^<>]+?)==/g, (_, x) =>
-      '<span style="background-color:' + b.hl + ';font-size:' + b.hlSize + 'px;font-weight:700;color:' + b.text + ';">' + x + '</span>');
-    return t.replace(/\n/g, '<br>');
+    const src = String(s == null ? '' : s);
+    const re = new RegExp(INLINE_SRC, 'g');        // 재귀 호출과 상태를 공유하지 않도록 매번 새로 만든다
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1] !== undefined) {
+        out += '<a href="' + esc(m[2]) + '" style="color:' + b.accent + ';text-decoration:underline;">' + esc(m[1]) + '</a>';
+      } else if (m[3] !== undefined) {
+        out += '<b style="font-weight:700;color:' + b.boldColor + ';">' + inlineHtml(m[3], b) + '</b>';
+      } else {
+        out += '<span style="background-color:' + b.hl + ';font-size:' + b.hlSize + 'px;font-weight:700;color:' + b.text + ';">' + inlineHtml(m[4], b) + '</span>';
+      }
+      last = m.index + m[0].length;
+    }
+    out += esc(src.slice(last));
+    return out.replace(/\n/g, '<br>');
   }
 
   /* 네이버 에디터는 붙여넣을 때 블록 margin 을 지운다 → 빈 줄 자리에 실제 빈 문단을 넣는다 */
